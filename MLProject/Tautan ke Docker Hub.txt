@@ -1,0 +1,9 @@
+Docker Hub: ahmadreinaldi/titanic-survival
+Image: ahmadreinaldi/titanic-survival:latest
+Registry: https://hub.docker.com/r/ahmadreinaldi/titanic-survival
+
+Cara pull image:
+  docker pull ahmadreinaldi/titanic-survival:latest
+
+Cara run container:
+  docker run -p 5000:5000 ahmadreinaldi/titanic-survival:latest

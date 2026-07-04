@@ -1,0 +1,21 @@
+name: Titanic_Survival_CI
+
+conda_env: conda.yaml
+
+entry_points:
+  main:
+    parameters:
+      n_estimators: {type: int, default: 100}
+      max_depth: {type: int, default: 10}
+      min_samples_split: {type: int, default: 2}
+      min_samples_leaf: {type: int, default: 1}
+      data_dir: {type: str, default: "titanic_preprocessing"}
+      tracking_uri: {type: str, default: "http://127.0.0.1:5000"}
+    command: >
+      python modelling.py
+        --n-estimators {n_estimators}
+        --max-depth {max_depth}
+        --min-samples-split {min_samples_split}
+        --min-samples-leaf {min_samples_leaf}
+        --data-dir {data_dir}
+        --tracking-uri {tracking_uri}
