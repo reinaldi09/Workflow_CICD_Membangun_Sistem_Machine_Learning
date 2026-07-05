@@ -19,24 +19,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12.7
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12.7'
-
-      - name: Cache pip packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('MLProject/conda.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install mlflow==2.19.0 pandas numpy scikit-learn matplotlib seaborn
-
       - name: Set up Conda
         uses: conda-incubator/setup-miniconda@v3
         with:
@@ -46,8 +28,8 @@ jobs:
           environment-file: MLProject/conda.yaml
 
       - name: Train model with MLflow
+        working-directory: MLProject
         run: |
-          cd MLProject
           python modelling.py --n-estimators 200 --max-depth 15 --data-dir titanic_preprocessing
 
       - name: Upload model artifacts
@@ -58,7 +40,7 @@ jobs:
             MLProject/confusion_matrix.png
             MLProject/feature_importance.png
             MLProject/metrics.json
-            mlruns/
+            MLProject/mlruns/
           retention-days: 30
 
       - name: Set up Docker Buildx

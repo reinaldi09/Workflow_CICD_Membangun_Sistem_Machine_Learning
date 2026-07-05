@@ -3,6 +3,8 @@ modelling.py - MLProject Training Script
 =========================================
 Trains RandomForest model with MLflow tracking.
 Designed to run inside MLflow Project with GitHub Actions CI.
+
+Author: Ahmad Reinaldi
 """
 
 import os
@@ -11,6 +13,8 @@ import warnings
 import argparse
 import pandas as pd
 import numpy as np
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import seaborn as sns
 import json
@@ -39,8 +43,8 @@ def parse_args():
     parser.add_argument('--data-dir', type=str, default='titanic_preprocessing',
                         help='Directory containing preprocessed data')
     parser.add_argument('--tracking-uri', type=str,
-                        default='http://127.0.0.1:5000',
-                        help='MLflow tracking URI')
+                        default='',
+                        help='MLflow tracking URI (leave empty for local)')
     return parser.parse_args()
 
 
@@ -127,7 +131,8 @@ def main():
           f'max_depth={args.max_depth}')
     print(f'Tracking URI: {args.tracking_uri}')
 
-    mlflow.set_tracking_uri(args.tracking_uri)
+    if args.tracking_uri:
+        mlflow.set_tracking_uri(args.tracking_uri)
     mlflow.set_experiment('Titanic_Survival_CI')
 
     X_train, X_test, y_train, y_test = load_data(args.data_dir)
@@ -148,8 +153,7 @@ def main():
 
         metrics = log_artifacts(model, X_test, y_test, feature_names)
 
-        mlflow.sklearn.log_model(model, 'model',
-                                 registered_model_name='TitanicSurvival_RF')
+        mlflow.sklearn.log_model(model, 'model')
 
         print(f'\nMetrics:')
         for k, v in metrics.items():
