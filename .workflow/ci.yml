@@ -39,10 +39,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install pandas numpy scikit-learn mlflow==2.19.0 matplotlib seaborn
 
-      - name: Train model with MLflow
-        working-directory: MLProject
+      - name: Train model with MLflow Project
         run: |
-          python modelling.py --n-estimators 200 --max-depth 15 --data-dir titanic_preprocessing
+          mlflow run MLProject -P n_estimators=200 -P max_depth=15 -P data_dir=titanic_preprocessing
 
       - name: Upload model artifacts
         uses: actions/upload-artifact@v4
