@@ -5,10 +5,12 @@ on:
     branches: [main, master]
     paths:
       - 'MLProject/**'
+      - '.github/workflows/**'
   pull_request:
     branches: [main, master]
     paths:
       - 'MLProject/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 jobs:
@@ -19,10 +21,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12.7
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12.7'
+          python-version: '3.12'
 
       - name: Cache pip packages
         uses: actions/cache@v4
@@ -35,11 +37,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install mlflow==2.19.0 pandas numpy scikit-learn matplotlib seaborn
+          pip install pandas numpy scikit-learn mlflow==2.19.0 matplotlib seaborn
 
       - name: Train model with MLflow
+        working-directory: MLProject
         run: |
-          cd MLProject
           python modelling.py --n-estimators 200 --max-depth 15 --data-dir titanic_preprocessing
 
       - name: Upload model artifacts
@@ -50,7 +52,7 @@ jobs:
             MLProject/confusion_matrix.png
             MLProject/feature_importance.png
             MLProject/metrics.json
-            mlruns/
+            MLProject/mlruns/
           retention-days: 30
 
       - name: Set up Docker Buildx
