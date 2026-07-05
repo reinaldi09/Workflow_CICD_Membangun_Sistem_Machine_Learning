@@ -133,31 +133,29 @@ def main():
 
     if args.tracking_uri:
         mlflow.set_tracking_uri(args.tracking_uri)
-    mlflow.set_experiment('Titanic_Survival_CI')
 
     X_train, X_test, y_train, y_test = load_data(args.data_dir)
     feature_names = list(X_train.columns)
 
-    with mlflow.start_run(run_name='RandomForest_CI'):
-        params = {
-            'n_estimators': args.n_estimators,
-            'max_depth': args.max_depth,
-            'min_samples_split': args.min_samples_split,
-            'min_samples_leaf': args.min_samples_leaf,
-            'random_state': 42
-        }
-        mlflow.log_params(params)
+    params = {
+        'n_estimators': args.n_estimators,
+        'max_depth': args.max_depth,
+        'min_samples_split': args.min_samples_split,
+        'min_samples_leaf': args.min_samples_leaf,
+        'random_state': 42
+    }
+    mlflow.log_params(params)
 
-        model = RandomForestClassifier(**params, n_jobs=-1)
-        model.fit(X_train, y_train)
+    model = RandomForestClassifier(**params, n_jobs=-1)
+    model.fit(X_train, y_train)
 
-        metrics = log_artifacts(model, X_test, y_test, feature_names)
+    metrics = log_artifacts(model, X_test, y_test, feature_names)
 
-        mlflow.sklearn.log_model(model, 'model')
+    mlflow.sklearn.log_model(model, 'model')
 
-        print(f'\nMetrics:')
-        for k, v in metrics.items():
-            print(f'  {k}: {v:.4f}')
+    print(f'\nMetrics:')
+    for k, v in metrics.items():
+        print(f'  {k}: {v:.4f}')
 
     print('\n[SUCCESS] Training completed! Model logged to MLflow.')
     print('=' * 60)
